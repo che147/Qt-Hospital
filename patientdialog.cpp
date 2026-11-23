@@ -101,8 +101,10 @@ PatientDialog::PatientDialog(Mode mode, const QSqlRecord &record, QWidget *paren
     QPushButton *btnSave = buttons->addButton(QStringLiteral("保存"), QDialogButtonBox::AcceptRole);
     btnSave->setObjectName("btnPatientSave");
     btnSave->setProperty("role", "primary");
-    buttons->addButton(QStringLiteral("取消"), QDialogButtonBox::RejectRole);
-    buttons->button(QDialogButtonBox::Cancel)->setProperty("role", "ghost");
+    QPushButton *btnCancel = buttons->addButton(QStringLiteral("取消"), QDialogButtonBox::RejectRole);
+    // 注意：自定义文字的按钮不能用 button(QDialogButtonBox::Cancel) 取，
+    // 那里只有标准按钮才取得到，直接解引用会拿到空指针
+    btnCancel->setProperty("role", "ghost");
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(28, 24, 28, 20);

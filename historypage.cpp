@@ -24,9 +24,6 @@ HistoryPage::HistoryPage(QWidget *parent)
     m_view->setAlternatingRowColors(true);
     m_view->verticalHeader()->setVisible(false);
     m_view->horizontalHeader()->setStretchLastSection(true);
-    m_view->setColumnWidth(0, 60);
-    m_view->setColumnWidth(1, 160);
-    m_view->setColumnWidth(2, 110);
 
     auto *toolbar = new QToolBar(this);
     toolbar->setObjectName("pageToolBar");
@@ -65,6 +62,11 @@ void HistoryPage::refresh()
     m_model->setHeaderData(1, Qt::Horizontal, QStringLiteral("时间"));
     m_model->setHeaderData(2, Qt::Horizontal, QStringLiteral("操作人"));
     m_model->setHeaderData(3, Qt::Horizontal, QStringLiteral("操作内容"));
+
+    // 列宽必须等 setQuery 之后设，否则此时列数还是 0，设置会被忽略
+    m_view->setColumnWidth(0, 60);
+    m_view->setColumnWidth(1, 190);
+    m_view->setColumnWidth(2, 110);
 
     m_count->setText(QStringLiteral("共 %1 条操作记录").arg(m_model->rowCount()));
     emit statusMessage(QStringLiteral("操作记录已刷新"));
