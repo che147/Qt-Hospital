@@ -112,6 +112,18 @@ void DemoRunner::run()
         if (!dlg)
             return;
         shoot(dlg, "15_patient_add_dialog");
+
+        // 先演示必填校验：姓名身份证都空着直接点保存，应弹提示而不是写库
+        QTimer::singleShot(300, this, [this] {
+            auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (!box)
+                return;
+            shoot(box, "32_add_validate");
+            if (auto *btn = box->buttons().value(0))
+                btn->click();
+        });
+        dlg->findChild<QPushButton *>("btnPatientSave")->click();
+
         dlg->findChild<QLineEdit *>("editName")->setText(QStringLiteral("郑一鸣"));
         dlg->findChild<QLineEdit *>("editIdCard")->setText("441900199912121234");
         dlg->findChild<QLineEdit *>("editPhone")->setText("13900139000");

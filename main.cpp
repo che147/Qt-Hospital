@@ -4,8 +4,10 @@
 
 #include <QApplication>
 #include <QFile>
+#include <QLibraryInfo>
 #include <QFont>
 #include <QMessageBox>
+#include <QTranslator>
 
 int main(int argc, char *argv[])
 {
@@ -15,6 +17,16 @@ int main(int argc, char *argv[])
 
     QFont font(QStringLiteral("Microsoft YaHei"), 10);
     app.setFont(font);
+
+    // 加载 Qt 自带的中文翻译，让标准对话框按钮显示“确定/取消”
+    QTranslator qtTranslator;
+    const QStringList trDirs{QLibraryInfo::path(QLibraryInfo::TranslationsPath),
+                             QCoreApplication::applicationDirPath() + "/translations"};
+    for (const QString &dir : trDirs) {
+        if (qtTranslator.load(QStringLiteral("qt_zh_CN"), dir))
+            break;
+    }
+    app.installTranslator(&qtTranslator);
 
     // 数据库连不上就直接提示并退出，避免后续每个页面都弹一次错误
     if (!DBManager::instance().open()) {
