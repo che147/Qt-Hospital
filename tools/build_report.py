@@ -360,7 +360,7 @@ c.image("32_add_validate.png", 11.0, "图16  必填字段校验")
 # ================================================================ Github
 c = Cursor(paras[github_idx])
 c.text("代码按模块分阶段提交，从工程骨架、数据库脚本，到登录与主窗口、患者 CRUD、医生/科室/操作记录，"
-       "再到调试过程中发现的缺陷修复，共 7 次提交。仓库地址：https://github.com/che147/Qt-Hospital")
+       "再到调试过程中发现的缺陷修复，共 8 次提交。仓库地址：https://github.com/che147/Qt-Hospital")
 c.text("提交记录（git log --oneline）：")
 c.code([
     "bff5352 chore: 初始化 Qt 工程与数据库脚本",
@@ -370,6 +370,7 @@ c.code([
     "387bd95 fix: 修复新增患者时崩溃与操作记录列宽失效",
     "ae2a067 docs: 补充运行效果与异常场景截图",
     "64a36c7 feat: 加载 Qt 中文翻译，演示模式补充必填校验与连接失败场景",
+    "b395bd9 feat: 演示模式支持 --slow 放慢节奏，补充录制脚本",
 ])
 c.text("仓库已推送到 GitHub，主分支 main，README 里写了构建方法和目录说明：")
 c.image("50_github_repo.png", 16.0, "图17  GitHub 仓库页面与提交记录")

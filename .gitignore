@@ -16,3 +16,7 @@ qrc_*.cpp
 # 运行期文件
 demo_log.txt
 *.db-journal
+
+# 录制视频时的临时帧目录
+shots_video/
+vf/
