@@ -21,10 +21,11 @@
 #include <QTimer>
 #include <QWidget>
 
-DemoRunner::DemoRunner(MainWindow *window, const QString &outDir)
+DemoRunner::DemoRunner(MainWindow *window, const QString &outDir, bool slow)
     : QObject(window)
     , m_win(window)
     , m_dir(outDir)
+    , m_slow(slow)
 {
 }
 
@@ -36,6 +37,8 @@ void DemoRunner::start()
 
 void DemoRunner::wait(int ms)
 {
+    if (m_slow)
+        ms = int(ms * 3.2);        // 录视频时放慢，方便看清每一步
     QEventLoop loop;
     QTimer::singleShot(ms, &loop, &QEventLoop::quit);
     loop.exec();
@@ -63,6 +66,7 @@ void DemoRunner::run()
     QWidget *history = page("pageHistory");
 
     // 1. 登录页
+    wait(900);          // 让登录界面先停留一会儿，录视频时看得清
     shoot(m_win, "10_login");
 
     auto *editUser = login->findChild<QLineEdit *>("editUser");
@@ -131,6 +135,7 @@ void DemoRunner::run()
         dlg->findChild<QDateEdit *>("dateDob")->setDate(QDate(1999, 12, 12));
         dlg->findChild<QDoubleSpinBox *>("spinHeight")->setValue(176.0);
         dlg->findChild<QDoubleSpinBox *>("spinWeight")->setValue(70.5);
+        wait(700);                       // 留一点时间让画面停在填好的表单上
         dlg->findChild<QPushButton *>("btnPatientSave")->click();
     });
     qDebug() << "[demo] trigger add";
@@ -147,6 +152,7 @@ void DemoRunner::run()
         shoot(dlg, "17_patient_edit_dialog");
         dlg->findChild<QDoubleSpinBox *>("spinWeight")->setValue(72.5);
         dlg->findChild<QLineEdit *>("editPhone")->setText("13900139001");
+        wait(700);
         dlg->findChild<QPushButton *>("btnPatientSave")->click();
     });
     act("pagePatient", "actPatientEdit")->trigger();

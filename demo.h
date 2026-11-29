@@ -17,7 +17,7 @@ class DemoRunner : public QObject
 {
     Q_OBJECT
 public:
-    DemoRunner(MainWindow *window, const QString &outDir);
+    DemoRunner(MainWindow *window, const QString &outDir, bool slow = false);
     void start();
 
 private:
@@ -27,6 +27,7 @@ private:
 
     MainWindow *m_win = nullptr;
     QString m_dir;
+    bool m_slow = false;
 };
 
 #endif // DEMO_H

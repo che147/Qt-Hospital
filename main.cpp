@@ -51,7 +51,8 @@ int main(int argc, char *argv[])
         });
         const QString dir = (demoIndex + 1 < args.size()) ? args.at(demoIndex + 1)
                                                           : QStringLiteral("shots");
-        auto *runner = new DemoRunner(&w, dir);
+        const bool slow = args.contains("--slow");
+        auto *runner = new DemoRunner(&w, dir, slow);
         runner->start();
     }
 
