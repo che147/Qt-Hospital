@@ -29,6 +29,25 @@ FONT = r"C:\Windows\Fonts\msyh.ttc"
 BG = "#f4f5f7"
 
 
+def make_cursor(size=30):
+    """画一个 Windows 风格的箭头指针，录制时贴到鼠标位置上"""
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    k = size / 24.0
+    pts = [(0, 0), (0, 19), (4.6, 14.6), (7.6, 21.2), (10.8, 19.7), (7.8, 13.4), (13.2, 13.2)]
+    d.polygon([(x * k, y * k) for x, y in pts], fill=(255, 255, 255, 255), outline=(20, 20, 20, 255))
+    return img
+
+
+CURSOR = make_cursor()
+
+
+def cursor_pos():
+    p = wintypes.POINT()
+    user32.GetCursorPos(ctypes.byref(p))
+    return p.x, p.y
+
+
 def find_window(keyword):
     found = []
 
@@ -134,17 +153,29 @@ def main():
 
     interval = 1.0 / FPS
     frames = 0
+    t_start = time.time()
+    # 抓帧偶尔比 1/FPS 慢，这里按“时间槽”补帧：
+    # 抓一帧就把到当前时刻为止该显示的所有槽位都用这一帧填满，
+    # 这样视频时长始终等于真实时长，播放速度不会被压缩
     while app.poll() is None:
-        t0 = time.time()
         try:
             shot = ImageGrab.grab(bbox=(left, top, left + cap_w, top + cap_h), all_screens=True)
         except Exception:
             break
-        push(shot)
-        frames += 1
-        dt = time.time() - t0
-        if dt < interval:
-            time.sleep(interval - dt)
+        cx, cy = cursor_pos()
+        if left <= cx < left + cap_w and top <= cy < top + cap_h:
+            shot = shot.convert("RGB")
+            shot.paste(CURSOR, (cx - left, cy - top), CURSOR)
+
+        slot = int((time.time() - t_start) / interval) + 1
+        while frames < slot:
+            push(shot)
+            frames += 1
+
+        nxt = t_start + frames * interval
+        now = time.time()
+        if nxt > now:
+            time.sleep(min(nxt - now, interval))
 
     # 结尾：GitHub 提交记录
     try:
